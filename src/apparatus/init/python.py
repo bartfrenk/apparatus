@@ -11,6 +11,16 @@ def configure_parser(parser: ArgumentParser) -> None:
     parser.set_defaults(run=run)
 
 
+def setup_uv(extra: list[str]):
+    subprocess.run(["uv", "init"] + extra, check=True)
+    os.makedirs("src", exist_ok=True)
+    shutil.move("./main.py", "src/main.py")
+
+
+def setup_venv(extra: list[str]):
+    subprocess.run(["uv", "venv"] + extra)
+
+
 def setup_envrc():
     path = Path(".envrc")
     if not path.exists():
@@ -32,11 +42,10 @@ def setup_pyproject_toml():
         tomli_w.dump(pyproject, fh)
 
 
-def run(ns: Namespace, extra: str) -> None:
+def run(ns: Namespace, extra: list[str]) -> None:
     try:
-        subprocess.run(["uv", "init"], check=True)
-        os.makedirs("src", exist_ok=True)
-        shutil.move("./main.py", "src/main.py")
+        setup_uv(extra)
+        setup_venv(extra)
         setup_envrc()
         setup_project_pth()
         setup_pyproject_toml()
